@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { RoleArea } from "@/features/auth/components/role-area";
 import { Agenda } from "@/features/calendar/components/agenda";
 import { BookingDetails } from "@/features/calendar/components/booking-details";
@@ -7,6 +8,8 @@ import { TimeGrid } from "@/features/calendar/components/time-grid";
 import { Toolbar } from "@/features/calendar/components/toolbar";
 import { calendarHref } from "@/features/calendar/href";
 import { getMyCalendar } from "@/features/calendar/queries";
+
+export const metadata: Metadata = { title: "My calendar" };
 
 export default function StaffPage({ searchParams }: PageProps<"/staff">) {
   return (

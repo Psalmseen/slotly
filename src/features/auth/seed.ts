@@ -11,6 +11,7 @@ export async function seedDemoUsers(db: Db, auth: ReturnType<typeof createAuth>,
     const existing = await db.query.user.findFirst({ where: eq(user.email, email) });
     // Sign-up goes through Better Auth so the password is hashed the way sign-in expects.
     if (!existing) await auth.api.signUpEmail({ body: { name, email, password } });
-    await db.update(user).set({ role }).where(eq(user.email, email));
+    // Demo addresses cannot receive mail, so they are marked as confirmed.
+    await db.update(user).set({ role, emailVerified: true }).where(eq(user.email, email));
   }
 }

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { RoleArea } from "@/features/auth/components/role-area";
@@ -9,6 +10,8 @@ const DONE: Record<string, string> = {
   moved: "Your appointment has been moved.",
   cancelled: "Your appointment has been cancelled.",
 };
+
+export const metadata: Metadata = { title: "My bookings" };
 
 export default function AccountPage({ searchParams }: PageProps<"/account">) {
   return (
@@ -25,7 +28,7 @@ async function MyBookings({ searchParams }: Pick<PageProps<"/account">, "searchP
   return (
     <>
       {typeof done === "string" && DONE[done] && (
-        <p role="status" className="text-green-600">
+        <p role="status" className="text-green-700 dark:text-green-400">
           {DONE[done]}
         </p>
       )}

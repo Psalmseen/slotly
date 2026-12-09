@@ -25,13 +25,20 @@ jobs:
           --health-interval 2s
           --health-timeout 3s
           --health-retries 20
+      mail:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
     env:
       DATABASE_URL: postgresql://slotly:slotly@localhost:5434/slotly
       BETTER_AUTH_SECRET: ci-only-secret-never-used-in-production
       BETTER_AUTH_URL: http://localhost:3100
+      SMTP_URL: smtp://localhost:1025
+      MAILPIT_URL: http://localhost:8025
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -42,3 +49,11 @@ jobs:
       - run: npm run db:migrate
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

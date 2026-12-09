@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { RoleArea } from "@/features/auth/components/role-area";
@@ -9,6 +10,8 @@ import { getMyBooking, getWeekSlots, LAST_WEEK, readWeek } from "@/features/book
 import { getBusiness } from "@/lib/business";
 
 type Props = PageProps<"/account/bookings/[id]/reschedule">;
+
+export const metadata: Metadata = { title: "Reschedule" };
 
 export default function ReschedulePage(props: Props) {
   return (

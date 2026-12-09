@@ -9,6 +9,7 @@ import {
   cancelBooking,
   createBooking,
   listOpenSlots,
+  MAX_UPCOMING,
   rescheduleBooking,
   setOutcome,
   SLOT_TAKEN,
@@ -32,7 +33,9 @@ const staffIds: string[] = [];
 
 async function newCustomer(): Promise<Actor> {
   const id = randomUUID();
-  await db.insert(user).values({ id, name: "Test", email: `${id}@${run}.test` });
+  await db
+    .insert(user)
+    .values({ id, name: "Test", email: `${id}@${run}.test`, emailVerified: true });
   return { id, role: "customer" };
 }
 
@@ -159,6 +162,35 @@ describe("booking", () => {
   it("is for customers only", async () => {
     const { staffId, actor } = await newStaff();
     await expect(book(actor, staffId, "10:00")).rejects.toThrow(/Only customers/);
+  });
+});
+
+describe("booking limit", () => {
+  const times = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00"];
+
+  it("holds when one customer sends several requests at once", async () => {
+    const { staffId } = await newStaff();
+    const customer = await newCustomer();
+    for (const time of times.slice(0, MAX_UPCOMING - 1)) await book(customer, staffId, time);
+
+    const results = await Promise.allSettled(
+      times.slice(MAX_UPCOMING - 1).map((time) => book(customer, staffId, time)),
+    );
+
+    expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+    expect(await activeBookings(staffId)).toHaveLength(MAX_UPCOMING);
+  });
+
+  it("frees a place when a booking is cancelled", async () => {
+    const { staffId } = await newStaff();
+    const customer = await newCustomer();
+    const first = await book(customer, staffId, times[0]);
+    for (const time of times.slice(1, MAX_UPCOMING)) await book(customer, staffId, time);
+    await expect(book(customer, staffId, times[MAX_UPCOMING])).rejects.toThrow(/upcoming/);
+
+    await cancelBooking(db, customer, first.id, now);
+
+    await expect(book(customer, staffId, times[MAX_UPCOMING])).resolves.toBeDefined();
   });
 });
 

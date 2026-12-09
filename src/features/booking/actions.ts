@@ -2,9 +2,11 @@
 
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 
 import { getDb } from "@/db";
 import { requireRole } from "@/features/auth/session";
+import { deliverPending } from "@/features/notifications/run";
 import { getBusiness } from "@/lib/business";
 import { runForm, type FormState } from "@/lib/form";
 import { cancelSchema, createBookingSchema, outcomeSchema, rescheduleSchema } from "./schema";
@@ -21,6 +23,7 @@ export async function createBookingAction(previous: FormState, formData: FormDat
       await createBooking(getDb(), actor, input, getBusiness().timeZone);
     },
   });
+  if (state.success) after(deliverPending);
   if (state.success) redirect("/account?done=booked");
   refresh();
   return state;
@@ -37,6 +40,7 @@ export async function rescheduleAction(previous: FormState, formData: FormData) 
       await rescheduleBooking(getDb(), actor, input, getBusiness().timeZone);
     },
   });
+  if (state.success) after(deliverPending);
   if (state.success) redirect("/account?done=moved");
   refresh();
   return state;
@@ -51,6 +55,7 @@ export async function cancelBookingAction(previous: FormState, formData: FormDat
     success: "Booking cancelled.",
     run: ({ bookingId }) => cancelBooking(getDb(), actor, bookingId),
   });
+  if (state.success) after(deliverPending);
   // Replaces any earlier "booked" or "moved" message on the customer's page.
   if (state.success && actor.role === "customer") redirect("/account?done=cancelled");
   refresh();

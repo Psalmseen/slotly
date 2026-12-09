@@ -71,6 +71,15 @@ export function BookingList({ title, empty, bookings, viewer, actions }: Props) 
                       Reschedule<span className="sr-only"> {what}</span>
                     </Link>
                   )}
+                  {viewer === "customer" && (
+                    // A plain link: this is a file download.
+                    <a
+                      href={`/account/bookings/${booking.id}/calendar`}
+                      className="text-sm underline"
+                    >
+                      Add to calendar<span className="sr-only"> {what}</span>
+                    </a>
+                  )}
                   <CancelBooking bookingId={booking.id} what={what} />
                 </div>
               )}

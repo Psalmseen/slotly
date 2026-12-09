@@ -1,0 +1,22 @@
+# Erases and re-seeds a public demo each night. Needs the APP_URL and DEMO_MODE=true variables
+# and the CRON_SECRET secret.
+name: Reset demo data
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  reset:
+    if: vars.APP_URL != '' && vars.DEMO_MODE == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl --fail --silent --show-error -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/reset"
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

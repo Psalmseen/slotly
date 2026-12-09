@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { RoleArea } from "@/features/auth/components/role-area";
@@ -6,6 +7,8 @@ import { ServiceForm } from "@/features/services/components/service-form";
 import { getServices } from "@/features/services/queries";
 import { getBusiness } from "@/lib/business";
 import { formatPrice } from "@/lib/money";
+
+export const metadata: Metadata = { title: "Services" };
 
 export default function ServicesPage() {
   return (

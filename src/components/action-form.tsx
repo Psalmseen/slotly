@@ -21,11 +21,11 @@ export function ActionForm({ action, submitLabel, children }: Props) {
         {children(state)}
       </div>
       {state.error && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {state.error}
         </p>
       )}
-      <p role="status" className="text-sm text-green-600 empty:hidden">
+      <p role="status" className="text-sm text-green-700 empty:hidden dark:text-green-400">
         {state.success}
       </p>
       <button type="submit" disabled={pending} className={`${buttonClass} sm:w-auto sm:self-start`}>

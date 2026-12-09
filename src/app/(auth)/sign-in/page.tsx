@@ -4,8 +4,9 @@ import { Suspense } from "react";
 
 import { GoogleOption } from "@/features/auth/components/google-option";
 import { SignInForm } from "@/features/auth/components/sign-in-form";
+import { DemoLogins } from "@/features/demo/demo-logins";
 
-export const metadata: Metadata = { title: "Sign in · Slotly" };
+export const metadata: Metadata = { title: "Sign in" };
 
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
@@ -14,10 +15,18 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
       <Suspense>
         <OAuthError searchParams={searchParams} />
       </Suspense>
+      <Suspense>
+        <DemoLogins />
+      </Suspense>
       <SignInForm />
       <Suspense>
         <GoogleOption />
       </Suspense>
+      <p className="text-sm">
+        <Link href="/forgot-password" className="underline">
+          Forgot your password?
+        </Link>
+      </p>
       <p className="text-sm">
         New here?{" "}
         <Link href="/sign-up" className="underline">
@@ -34,7 +43,7 @@ async function OAuthError({ searchParams }: Pick<PageProps<"/sign-in">, "searchP
   if (!error) return null;
 
   return (
-    <p role="alert" className="text-sm text-red-600">
+    <p role="alert" className="text-sm text-red-700 dark:text-red-400">
       {error === "account_not_linked"
         ? "That email already has an account. Sign in with your password."
         : "Google sign-in did not work. Try again."}

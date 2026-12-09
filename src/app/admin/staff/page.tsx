@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { RoleArea } from "@/features/auth/components/role-area";
 import { bookingBlockers } from "@/features/staff/bookable";
 import { AddStaffForm } from "@/features/staff/components/add-staff-form";
 import { getStaffList } from "@/features/staff/queries";
+
+export const metadata: Metadata = { title: "Staff" };
 
 export default function StaffListPage() {
   return (
@@ -40,7 +43,7 @@ async function StaffList() {
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Add a staff member</h2>
         <p className="text-sm opacity-70">
-          They need an account first. Check the address with them before adding it.
+          They need an account with a confirmed email address first.
         </p>
         <AddStaffForm />
       </section>

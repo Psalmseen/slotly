@@ -13,10 +13,10 @@ const db = createDb(parseEnv(process.env).DATABASE_URL);
 const run = randomUUID();
 const admin: Actor = { id: "an-admin", role: "admin" };
 
-async function newUser(role: "customer" | "admin" = "customer") {
+async function newUser(role: "customer" | "admin" = "customer", emailVerified = true) {
   const id = randomUUID();
   const email = `${id}@${run}.test`;
-  await db.insert(user).values({ id, email, name: "Test", role });
+  await db.insert(user).values({ id, email, name: "Test", role, emailVerified });
   return { id, email };
 }
 
@@ -49,6 +49,12 @@ describe("staff", () => {
 
   it("refuses an unknown email", async () => {
     await expect(addStaffByEmail(db, `nobody@${run}.test`)).rejects.toThrow(/sign up first/);
+  });
+
+  it("refuses an account whose email is not confirmed", async () => {
+    const account = await newUser("customer", false);
+    await expect(addStaffByEmail(db, account.email)).rejects.toThrow(/not confirmed/);
+    expect(await roleOf(account.id)).toBe("customer");
   });
 
   it("never demotes an admin", async () => {
