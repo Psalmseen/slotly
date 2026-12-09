@@ -29,6 +29,8 @@ export function createMailer(env: Env): Mailer {
     const resend = new Resend(env.RESEND_API_KEY);
     return {
       async send({ calendar, idempotencyKey, ...email }) {
+        // `.test` is reserved and never delivers; the demo accounts use it.
+        if (email.to.endsWith(".test")) return;
         const { error } = await resend.emails.send(
           {
             ...email,

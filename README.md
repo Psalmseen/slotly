@@ -1,9 +1,42 @@
 # Slotly
 
-Appointment booking for small service businesses. Next.js (App Router) for both the UI and the
-backend, with PostgreSQL and Drizzle.
+[![CI](https://github.com/Psalmseen/slotly/actions/workflows/ci.yml/badge.svg)](https://github.com/Psalmseen/slotly/actions/workflows/ci.yml)
 
-**Status:** Phase 5 (notifications). Rate limits, accessibility review and end-to-end tests are next.
+Appointment booking for a small service business: customers book a time, staff run their day, an
+admin manages services and people. Next.js (App Router) for both the UI and the backend, with
+PostgreSQL and Drizzle.
+
+![A week in the staff calendar](docs/screenshots/calendar.png)
+
+| Choosing a time                             | All bookings, as admin                    |
+| ------------------------------------------- | ----------------------------------------- |
+| ![Free times](docs/screenshots/booking.png) | ![Admin list](docs/screenshots/admin.png) |
+
+## What to look at
+
+- **Two people cannot take the same time.** Postgres enforces it
+  ([constraint](drizzle/0005_booking_no_overlap.sql)), proved by sending eight requests for one slot
+  at once ([test](tests/booking.test.ts)) and by two browsers racing
+  ([test](e2e/booking.spec.ts)).
+- **Email survives failures.** An outbox written with the booking, retries with backoff, and no
+  double sends between parallel workers ([code](src/features/notifications/deliver.ts),
+  [tests](tests/notifications.test.ts)).
+- **Roles are enforced on the server**, in every query and action, not only in the UI.
+- **[Design decisions](docs/decisions.md)**: why, and what each choice costs.
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  browser[Browser] --> pages[Pages and Server Actions]
+  pages -->|check role| services[Feature services]
+  services --> db[(PostgreSQL)]
+  services -->|same transaction| outbox[(notification outbox)]
+  pages -->|after responding| sender[Sender]
+  cron[Scheduler, every 15 min] --> sender
+  sender --> outbox
+  sender --> mail[Resend, or Mailpit locally]
+```
 
 ## Run it locally
 
@@ -38,12 +71,14 @@ reachable.
   `<BETTER_AUTH_URL>/api/auth/callback/google` and set both Google variables.
 - New accounts are sent a confirmation link. It is not needed to book, only to be added as staff.
 - Password reset links last an hour, and resetting signs out every session.
+- In production, sign-in, sign-up and anything that sends email are rate limited per address, with
+  the counts kept in Postgres so they hold across server instances.
 
 ## Services and schedules
 
 An admin adds services under `/admin/services`, then adds staff under `/admin/staff`. A staff member
 is bookable once they have an active service and weekly hours. Staff edit their own hours and time
-off at `/staff`. `npm run db:seed` also creates two services and weekday hours for the demo staff
+off at `/staff/schedule`. `npm run db:seed` also creates two services and weekday hours for the demo staff
 account.
 
 - Weekly hours are stored as local times in `BUSINESS_TIMEZONE`; time off is stored in UTC.
@@ -66,6 +101,7 @@ exactly one to succeed.
 - Adding time off or removing staff locks the staff row, so a booking cannot slip in meanwhile. Both
   are refused while bookings exist.
 - Slots start every 15 minutes, need an hour's notice and go up to 60 days ahead.
+- A customer can hold five upcoming bookings at once.
 - Customers see times in their own time zone; staff and admins see the business's.
 - Bookings keep the price and length they were made with. Each change is written to `audit_log`.
 
@@ -97,6 +133,12 @@ To send what is due by hand:
 curl -H "Authorization: Bearer local-development-cron-secret" http://localhost:3100/api/cron/notifications
 ```
 
+## Demo mode
+
+With `DEMO_MODE=true` the sign-in and home pages offer one-click admin, staff and customer accounts,
+and sign-up warns visitors to use made-up details. `POST /api/cron/reset` with the cron secret
+**erases every table** and seeds fresh data. Never turn it on where the data matters.
+
 ## Checks
 
 ```bash
@@ -105,9 +147,17 @@ npm run lint
 npm run typecheck
 npm test            # needs the database running and migrated
 npm run build
+npm run test:e2e    # after a build; needs the database and Mailpit
 ```
 
 CI runs all of these on every pull request.
+
+The end-to-end tests use Playwright with your installed Chrome, on port 3200 and a separate
+`slotly_e2e` database that they erase. They cover the booking journey and its emails, two people
+racing for one slot, access rules, and automated accessibility checks (axe, WCAG 2.1 A and AA) in
+light and dark mode. Automated checks find only part of what a screen reader user would.
+
+`npm run screenshots` redraws the images above.
 
 ## Layout
 
@@ -115,9 +165,11 @@ CI runs all of these on every pull request.
 src/app/        pages and route handlers
 src/db/         Drizzle client and schema
 src/lib/        shared helpers
-src/features/   one folder per feature, from Phase 1 (actions, queries, service, schema, components)
+src/features/   one folder per feature, (actions, queries, service, schema, components)
 drizzle/        SQL migrations
 tests/          Vitest
+e2e/            Playwright
+docs/           decisions and screenshots
 ```
 
 ## Deploy (Vercel and Neon)
@@ -131,6 +183,9 @@ tests/          Vitest
 5. Deploy. Vercel runs `vercel-build`, which applies migrations before building.
 6. For reminders, set the repository variable `APP_URL` and secret `CRON_SECRET` on GitHub. The
    "Send reminders" workflow then calls the app every 15 minutes (GitHub may run it late).
+7. For a public demo, set `DEMO_MODE=true` and a new random `SEED_PASSWORD` in Vercel, and the
+   GitHub variable `DEMO_MODE=true`. Run the "Reset demo data" workflow once to seed it; it then
+   runs every night.
 
 Give preview deployments their own database (a Neon branch). Otherwise a preview build migrates
 the production database.
@@ -143,4 +198,4 @@ the production database.
 - [x] 3. Booking, rescheduling and cancellation, with no double booking
 - [x] 4. Day and week calendar
 - [x] 5. Email notifications and reminders
-- [ ] 6. Rate limits, accessibility, end-to-end tests
+- [x] 6. Rate limits, demo mode, accessibility, end-to-end tests

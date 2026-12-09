@@ -1,4 +1,7 @@
+import type { Metadata } from "next";
 import { RoleArea } from "@/features/auth/components/role-area";
+
+export const metadata: Metadata = { title: "Admin" };
 
 export default function AdminPage() {
   return (

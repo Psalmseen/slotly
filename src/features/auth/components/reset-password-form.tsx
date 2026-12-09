@@ -46,7 +46,7 @@ export function ResetPasswordForm({ token }: { token: string }) {
         {...register("password")}
       />
       {errors.root && (
-        <p role="alert" className="text-sm text-red-600">
+        <p role="alert" className="text-sm text-red-700 dark:text-red-400">
           {errors.root.message}
         </p>
       )}

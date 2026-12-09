@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -11,6 +12,8 @@ import { getBusiness } from "@/lib/business";
 import { formatPrice } from "@/lib/money";
 
 type Props = PageProps<"/book/[serviceId]">;
+
+export const metadata: Metadata = { title: "Choose a time" };
 
 export default function ServiceSlotsPage(props: Props) {
   return (

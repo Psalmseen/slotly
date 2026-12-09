@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { ResetPasswordForm } from "@/features/auth/components/reset-password-form";
 
 export const metadata: Metadata = {
-  title: "Choose a new password · Slotly",
+  title: "Choose a new password",
   // The address holds a one-time token; do not pass it on to other sites.
   referrer: "no-referrer",
 };

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { RoleArea } from "@/features/auth/components/role-area";
@@ -7,6 +8,8 @@ import { bookingBlockers } from "@/features/staff/bookable";
 import { RemoveStaffForm } from "@/features/staff/components/remove-staff-form";
 import { StaffServicesForm } from "@/features/staff/components/staff-services-form";
 import { getStaffMember } from "@/features/staff/queries";
+
+export const metadata: Metadata = { title: "Manage staff member" };
 
 export default function StaffMemberPage({ params }: PageProps<"/admin/staff/[id]">) {
   return (

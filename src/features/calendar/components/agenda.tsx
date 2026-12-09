@@ -32,7 +32,9 @@ export function Agenda({ view, date, dates, timeZone, bookings, timeOff }: Props
             <h3 className="font-medium">
               {formatDate(day, { weekday: "long", day: "numeric", month: "short" })}
             </h3>
-            {away && <p className="text-sm text-amber-600">Time off on this day</p>}
+            {away && (
+              <p className="text-sm text-amber-700 dark:text-amber-400">Time off on this day</p>
+            )}
             {items.length === 0 && <p className="text-sm opacity-60">No appointments.</p>}
             <ul className="flex flex-col gap-2">
               {items.map((booking) => (

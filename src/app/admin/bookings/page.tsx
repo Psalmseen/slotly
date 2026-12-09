@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { RoleArea } from "@/features/auth/components/role-area";
 import { BookingList } from "@/features/booking/components/booking-list";
 import { getAllBookings } from "@/features/booking/queries";
+
+export const metadata: Metadata = { title: "All bookings" };
 
 export default function AdminBookingsPage() {
   return (

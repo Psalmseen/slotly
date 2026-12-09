@@ -50,6 +50,13 @@
       "when": 1796777202016,
       "tag": "0006_notification_outbox",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796778507309,
+      "tag": "0007_rate_limit",
+      "breakpoints": true
     }
   ]
 }

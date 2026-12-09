@@ -1,9 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { RoleArea } from "@/features/auth/components/role-area";
 import { bookingBlockers } from "@/features/staff/bookable";
 import { AddStaffForm } from "@/features/staff/components/add-staff-form";
 import { getStaffList } from "@/features/staff/queries";
+
+export const metadata: Metadata = { title: "Staff" };
 
 export default function StaffListPage() {
   return (
