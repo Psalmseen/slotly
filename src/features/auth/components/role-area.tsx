@@ -29,6 +29,7 @@ const NAVIGATION: Partial<Record<Role, Section[]>> = {
 export function RoleArea(props: Props) {
   return (
     <main
+      id="main"
       className={`mx-auto flex w-full flex-col gap-6 px-6 py-10 ${props.wide ? "max-w-6xl" : "max-w-3xl"}`}
     >
       <Suspense fallback={<p className="opacity-70">Loading…</p>}>

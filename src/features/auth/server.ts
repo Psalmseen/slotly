@@ -36,6 +36,11 @@ export function createAuth(db: Db, env: Env, { mailer = createMailer(env), defer
       sendVerificationEmail: ({ user, url }) =>
         sendVerification(mailer, { to: user.email, name: user.name, url }),
     },
+    // Better Auth's own limits are strict on sign-in, sign-up and anything that sends email.
+    rateLimit: {
+      enabled: env.RATE_LIMIT ? env.RATE_LIMIT === "on" : process.env.NODE_ENV === "production",
+      storage: "database",
+    },
     advanced: defer ? { backgroundTasks: { handler: defer } } : undefined,
     socialProviders: clientId && clientSecret ? { google: { clientId, clientSecret } } : {},
     user: {

@@ -1,6 +1,7 @@
 // After a change run `npm run db:generate`, then `npm run db:migrate`.
 import { sql } from "drizzle-orm";
 import {
+  bigint,
   boolean,
   check,
   index,
@@ -274,3 +275,11 @@ export const notification = pgTable(
     index().on(table.bookingId),
   ],
 );
+
+// Better Auth counts requests here, so limits hold across server instances.
+export const rateLimit = pgTable("rate_limit", {
+  id: text().primaryKey(),
+  key: text().notNull().unique(),
+  count: integer().notNull(),
+  lastRequest: bigint({ mode: "number" }).notNull(),
+});

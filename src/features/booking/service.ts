@@ -28,6 +28,8 @@ type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
 const MINUTE = 60_000;
 export const SLOT_TAKEN = "That time was just taken. Pick another.";
 const UNAVAILABLE = "That time is not available. Pick another.";
+/** Stops one account from holding a staff member's whole calendar. */
+export const MAX_UPCOMING = 5;
 
 /**
  * Runs a transaction that writes a booking's times. Two overlapping writes arriving together can
@@ -90,6 +92,27 @@ async function lockActiveStaff(tx: Tx, staffId: string) {
   return member;
 }
 
+/**
+ * Counting is only safe if the same customer's other bookings wait their turn, so the customer
+ * row is locked first. "no key update" still lets rows that reference the user be inserted.
+ */
+async function assertUnderLimit(tx: Tx, customerId: string, now: Date) {
+  await tx.select({ id: user.id }).from(user).where(eq(user.id, customerId)).for("no key update");
+  const upcoming = await tx.$count(
+    booking,
+    and(
+      eq(booking.customerId, customerId),
+      eq(booking.status, "confirmed"),
+      gt(booking.startsAt, now),
+    ),
+  );
+  if (upcoming >= MAX_UPCOMING) {
+    throw new DomainError(
+      `You already have ${MAX_UPCOMING} upcoming bookings. Cancel one to book another.`,
+    );
+  }
+}
+
 /** A service, if this staff member currently offers it. */
 async function findOffer(db: Db | Tx, serviceId: string, staffId: string) {
   const [offer] = await db
@@ -121,6 +144,7 @@ export async function createBooking(
   if (actor.role !== "customer") throw new DomainError("Only customers can make bookings.");
 
   return writeTimes(db, async (tx) => {
+    await assertUnderLimit(tx, actor.id, now);
     await lockActiveStaff(tx, input.staffId);
     const offer = await findOffer(tx, input.serviceId, input.staffId);
     if (!offer) throw new DomainError("That service is not offered by this person.");

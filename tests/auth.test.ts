@@ -3,7 +3,7 @@ import { eq, like } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { createDb } from "@/db/client";
-import { session, user } from "@/db/schema";
+import { rateLimit, session, user } from "@/db/schema";
 import { createAuth } from "@/features/auth/server";
 import type { Email } from "@/features/notifications/mailer";
 import { parseEnv } from "@/lib/env";
@@ -124,5 +124,35 @@ describe("email links", () => {
 
     expect(response.status).toBe(200);
     expect(outbox).toHaveLength(before);
+  });
+});
+
+describe("rate limiting", () => {
+  it("blocks repeated password guesses from one address", async () => {
+    const limited = createAuth(
+      db,
+      { ...env, RATE_LIMIT: "on" },
+      { mailer: { send: async () => {} } },
+    );
+    // A documentation-range address, different on each run.
+    const ip = `203.0.113.${Math.floor(Math.random() * 254) + 1}`;
+    const guess = () =>
+      limited.handler(
+        new Request(`${env.BETTER_AUTH_URL}/api/auth/sign-in/email`, {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            origin: env.BETTER_AUTH_URL,
+            "x-forwarded-for": ip,
+          },
+          body: JSON.stringify({ email: newEmail(), password: "wrong-password" }),
+        }),
+      );
+
+    const statuses = [];
+    for (let attempt = 0; attempt < 5; attempt++) statuses.push((await guess()).status);
+
+    expect(statuses).toEqual([401, 401, 401, 429, 429]);
+    await db.delete(rateLimit).where(like(rateLimit.key, `${ip}%`));
   });
 });
