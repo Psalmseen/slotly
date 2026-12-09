@@ -12,6 +12,15 @@ const envSchema = z
     BETTER_AUTH_URL: z.url({ protocol: /^https?$/ }),
     GOOGLE_CLIENT_ID: optional,
     GOOGLE_CLIENT_SECRET: optional,
+    EMAIL_FROM: z.string().default("Slotly <bookings@slotly.test>"),
+    // Set one of these two to send email.
+    RESEND_API_KEY: optional,
+    SMTP_URL: optional,
+    // Protects the endpoint that sends reminders.
+    CRON_SECRET: z.preprocess(
+      (value) => value || undefined,
+      z.string().min(16, "Use at least 16 characters").optional(),
+    ),
     BUSINESS_TIMEZONE: z.string().default("Europe/London").refine(isTimeZone, "Unknown time zone"),
     BUSINESS_CURRENCY: z
       .string()

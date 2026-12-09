@@ -40,7 +40,7 @@ async function StaffList() {
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Add a staff member</h2>
         <p className="text-sm opacity-70">
-          They need an account first. Check the address with them before adding it.
+          They need an account with a confirmed email address first.
         </p>
         <AddStaffForm />
       </section>

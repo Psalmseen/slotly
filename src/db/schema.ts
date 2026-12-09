@@ -237,3 +237,40 @@ export const auditLog = pgTable(
   },
   (table) => [index().on(table.bookingId, table.createdAt)],
 );
+
+export const notificationKind = pgEnum("notification_kind", [
+  "confirmation",
+  "rescheduled",
+  "cancelled",
+  "reminder",
+]);
+
+// An outbox: rows are written in the same transaction as the booking change, then delivered.
+export const notification = pgTable(
+  "notification",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    bookingId: uuid()
+      .notNull()
+      .references(() => booking.id, { onDelete: "cascade" }),
+    kind: notificationKind().notNull(),
+    // When it is next due. Claiming and retrying both push this forward.
+    sendAt: timestamp({ withTimezone: true }).notNull(),
+    attempts: integer().notNull().default(0),
+    lastError: text(),
+    sentAt: timestamp({ withTimezone: true }),
+    // No longer worth sending, for example a reminder for a cancelled booking.
+    skippedAt: timestamp({ withTimezone: true }),
+    // Given up after too many attempts.
+    failedAt: timestamp({ withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (table) => [
+    index("notification_due_index")
+      .on(table.sendAt)
+      .where(
+        sql`${table.sentAt} is null and ${table.skippedAt} is null and ${table.failedAt} is null`,
+      ),
+    index().on(table.bookingId),
+  ],
+);

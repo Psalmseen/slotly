@@ -18,6 +18,7 @@ import {
   PG_EXCLUSION_VIOLATION,
 } from "../../lib/errors";
 import type { Role } from "../auth/roles";
+import { queueBooked, queueCancelled, queueRescheduled } from "../notifications/outbox";
 import { findSlots, localDate } from "./slots";
 
 export type Actor = { id: string; role: Role };
@@ -152,6 +153,7 @@ export async function createBooking(
       bookingId: created.id,
       details: { startsAt: created.startsAt.toISOString() },
     });
+    await queueBooked(tx, created, now);
     return created;
   });
 }
@@ -233,6 +235,7 @@ export async function rescheduleBooking(
       bookingId: current.id,
       details: { from: current.startsAt.toISOString(), to: updated.startsAt.toISOString() },
     });
+    await queueRescheduled(tx, updated, now);
     return updated;
   });
 }
@@ -245,6 +248,7 @@ export async function cancelBooking(db: Db, actor: Actor, bookingId: string, now
     await tx
       .insert(auditLog)
       .values({ actorId: actor.id, action: "booking.cancelled", bookingId: current.id });
+    await queueCancelled(tx, current.id, now);
   });
 }
 

@@ -3,14 +3,22 @@ import { eq, like } from "drizzle-orm";
 import { afterAll, describe, expect, it } from "vitest";
 
 import { createDb } from "@/db/client";
-import { user } from "@/db/schema";
+import { session, user } from "@/db/schema";
 import { createAuth } from "@/features/auth/server";
+import type { Email } from "@/features/notifications/mailer";
 import { parseEnv } from "@/lib/env";
 
 // Sends real HTTP-shaped requests to Better Auth, backed by a real, migrated Postgres.
 const env = parseEnv(process.env);
 const db = createDb(env.DATABASE_URL);
-const auth = createAuth(db, env);
+const outbox: Email[] = [];
+const auth = createAuth(db, env, {
+  mailer: {
+    send: async (email) => {
+      outbox.push(email);
+    },
+  },
+});
 const run = randomUUID();
 const newEmail = () => `${randomUUID()}@${run}.test`;
 const password = randomUUID();
@@ -74,5 +82,47 @@ describe("accounts", () => {
     const response = await post("/sign-in/email", { email, password: `${password}-wrong` });
 
     expect(response.status).toBe(401);
+  });
+});
+
+/** The link inside the latest email to an address. */
+function linkSentTo(email: string) {
+  const message = outbox.findLast((sent) => sent.to === email);
+  return new URL(message!.text.match(/https?:\/\/\S+\/api\/auth\/[^\s\]]+/)![0]);
+}
+
+describe("email links", () => {
+  it("confirms an address through the emailed link", async () => {
+    const email = newEmail();
+    await post("/sign-up/email", { name: "New", email, password });
+    expect((await findUser(email))?.emailVerified).toBe(false);
+
+    await auth.handler(new Request(linkSentTo(email)));
+
+    expect((await findUser(email))?.emailVerified).toBe(true);
+  });
+
+  it("resets a password once, and signs out old sessions", async () => {
+    const email = newEmail();
+    await post("/sign-up/email", { name: "New", email, password });
+    const userId = (await findUser(email))!.id;
+    await post("/request-password-reset", { email, redirectTo: "/reset-password" });
+    const token = linkSentTo(email).pathname.split("/").pop();
+    const newPassword = randomUUID();
+
+    expect((await post("/reset-password", { token, newPassword })).status).toBe(200);
+
+    expect(await db.query.session.findMany({ where: eq(session.userId, userId) })).toEqual([]);
+    expect((await post("/sign-in/email", { email, password })).status).toBe(401);
+    expect((await post("/sign-in/email", { email, password: newPassword })).status).toBe(200);
+    expect((await post("/reset-password", { token, newPassword })).status).toBe(400);
+  });
+
+  it("does not reveal whether an address has an account", async () => {
+    const before = outbox.length;
+    const response = await post("/request-password-reset", { email: newEmail() });
+
+    expect(response.status).toBe(200);
+    expect(outbox).toHaveLength(before);
   });
 });

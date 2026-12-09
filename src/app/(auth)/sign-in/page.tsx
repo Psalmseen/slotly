@@ -19,6 +19,11 @@ export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
         <GoogleOption />
       </Suspense>
       <p className="text-sm">
+        <Link href="/forgot-password" className="underline">
+          Forgot your password?
+        </Link>
+      </p>
+      <p className="text-sm">
         New here?{" "}
         <Link href="/sign-up" className="underline">
           Create an account

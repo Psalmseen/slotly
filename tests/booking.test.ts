@@ -32,7 +32,9 @@ const staffIds: string[] = [];
 
 async function newCustomer(): Promise<Actor> {
   const id = randomUUID();
-  await db.insert(user).values({ id, name: "Test", email: `${id}@${run}.test` });
+  await db
+    .insert(user)
+    .values({ id, name: "Test", email: `${id}@${run}.test`, emailVerified: true });
   return { id, role: "customer" };
 }
 

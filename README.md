@@ -3,7 +3,7 @@
 Appointment booking for small service businesses. Next.js (App Router) for both the UI and the
 backend, with PostgreSQL and Drizzle.
 
-**Status:** Phase 4 (calendar). Email notifications are not built yet.
+**Status:** Phase 5 (notifications). Rate limits, accessibility review and end-to-end tests are next.
 
 ## Run it locally
 
@@ -36,7 +36,8 @@ reachable.
   which every page, Server Action and query that needs a role must call.
 - For Google sign-in, create an OAuth client with the redirect URI
   `<BETTER_AUTH_URL>/api/auth/callback/google` and set both Google variables.
-- Email verification and password reset arrive with email sending in Phase 5.
+- New accounts are sent a confirmation link. It is not needed to book, only to be added as staff.
+- Password reset links last an hour, and resetting signs out every session.
 
 ## Services and schedules
 
@@ -47,8 +48,7 @@ account.
 
 - Weekly hours are stored as local times in `BUSINESS_TIMEZONE`; time off is stored in UTC.
 - Postgres rejects overlapping hours for one person on one day (an exclusion constraint).
-- Staff are added by the email of an existing account. Until email verification arrives in Phase 5,
-  confirm the address with the person first.
+- Staff are added by the email of an existing account whose address has been confirmed.
 - Set `BUSINESS_TIMEZONE` and `BUSINESS_CURRENCY` (two-decimal currencies only) to suit the business.
 
 ## Booking
@@ -76,6 +76,26 @@ where staff mark it completed or no-show once it has started, or cancel it befor
 screens the grid becomes a list. Hours and time off are at `/staff/schedule`.
 
 The view, date and open appointment live in the address, so any screen can be reloaded or shared.
+
+## Email and reminders
+
+Customers get an email when they book, move or cancel, and a reminder a day ahead. Booking, moving
+and cancelling emails carry a calendar file; `/account` also offers it as a download.
+
+Locally, every message goes to Mailpit at http://localhost:8035.
+
+**Nothing is lost if sending fails.** Each message is a row in `notification`, written in the same
+transaction as the booking change (an outbox). The app sends it right after responding. A scheduled
+call to `/api/cron/notifications` sends reminders and retries failures after 1, 5, 30 and 120
+minutes, then gives up and keeps the error. Workers claim rows with `for update skip locked`, so
+running several at once does not send twice. A crash between sending and recording can repeat a
+message; Resend is given an idempotency key to drop the repeat.
+
+To send what is due by hand:
+
+```bash
+curl -H "Authorization: Bearer local-development-cron-secret" http://localhost:3100/api/cron/notifications
+```
 
 ## Checks
 
@@ -106,7 +126,11 @@ tests/          Vitest
 2. Create a Postgres database on Neon.
 3. Import the repository in Vercel and set `DATABASE_URL` (the Neon connection string),
    `BETTER_AUTH_SECRET` (new, random) and `BETTER_AUTH_URL` (the deployed address).
-4. Deploy. Vercel runs `vercel-build`, which applies migrations before building.
+4. Add `RESEND_API_KEY`, `EMAIL_FROM` (an address on a domain verified in Resend) and a random
+   `CRON_SECRET`.
+5. Deploy. Vercel runs `vercel-build`, which applies migrations before building.
+6. For reminders, set the repository variable `APP_URL` and secret `CRON_SECRET` on GitHub. The
+   "Send reminders" workflow then calls the app every 15 minutes (GitHub may run it late).
 
 Give preview deployments their own database (a Neon branch). Otherwise a preview build migrates
 the production database.
@@ -118,5 +142,5 @@ the production database.
 - [x] 2. Services, staff, availability and time off
 - [x] 3. Booking, rescheduling and cancellation, with no double booking
 - [x] 4. Day and week calendar
-- [ ] 5. Email notifications and reminders
+- [x] 5. Email notifications and reminders
 - [ ] 6. Rate limits, accessibility, end-to-end tests

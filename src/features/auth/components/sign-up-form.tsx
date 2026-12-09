@@ -19,7 +19,7 @@ export function SignUpForm() {
   } = useForm<z.infer<typeof signUpSchema>>({ resolver: zodResolver(signUpSchema) });
 
   const onSubmit = handleSubmit(async (values) => {
-    const { error } = await authClient.signUp.email(values);
+    const { error } = await authClient.signUp.email({ ...values, callbackURL: "/dashboard" });
     if (error) {
       setError("root", { message: error.message ?? "Could not create your account. Try again." });
       return;

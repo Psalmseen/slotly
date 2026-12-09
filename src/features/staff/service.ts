@@ -22,6 +22,10 @@ export async function addStaffByEmail(db: Db, email: string) {
     if (account.role === "admin") {
       throw new DomainError("An admin account cannot also be a staff member.");
     }
+    // Proves the account belongs to whoever reads that address.
+    if (!account.emailVerified) {
+      throw new DomainError("They have not confirmed their email yet. Ask them to use the link.");
+    }
 
     const [upcoming] = await tx
       .select({ id: booking.id })

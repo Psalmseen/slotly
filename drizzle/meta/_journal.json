@@ -43,6 +43,13 @@
       "when": 1796776177405,
       "tag": "0005_booking_no_overlap",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796777202016,
+      "tag": "0006_notification_outbox",
+      "breakpoints": true
     }
   ]
 }

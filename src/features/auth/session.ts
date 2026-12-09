@@ -11,8 +11,8 @@ import { ROLE_HOME, type Role } from "./roles";
 export const getCurrentUser = cache(async () => {
   const session = await getAuth().api.getSession({ headers: await headers() });
   if (!session) return null;
-  const { id, name, email, role } = session.user;
-  return { id, name, email, role: role as Role };
+  const { id, name, email, emailVerified, role } = session.user;
+  return { id, name, email, emailVerified, role: role as Role };
 });
 
 /**
