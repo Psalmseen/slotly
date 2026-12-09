@@ -6,7 +6,7 @@ import { removeStaffAction } from "../actions";
 export function RemoveStaffForm({ staffId, name }: { staffId: string; name: string }) {
   return (
     <details>
-      <summary className="cursor-pointer text-sm text-red-600 underline">
+      <summary className="cursor-pointer text-sm text-red-700 underline dark:text-red-400">
         Remove {name} from staff
       </summary>
       <div className="mt-2">

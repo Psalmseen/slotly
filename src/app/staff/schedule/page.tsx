@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { RoleArea } from "@/features/auth/components/role-area";
 import { ScheduleEditor } from "@/features/availability/components/schedule-editor";
 import { getMyStaffProfile } from "@/features/staff/queries";
+
+export const metadata: Metadata = { title: "My schedule" };
 
 export default function SchedulePage() {
   return (

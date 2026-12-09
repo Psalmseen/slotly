@@ -1,0 +1,21 @@
+# Sends due reminders and retries. Set the APP_URL variable and CRON_SECRET secret to enable it.
+name: Send reminders
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  send:
+    if: vars.APP_URL != ''
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/notifications"
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

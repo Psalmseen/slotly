@@ -6,7 +6,7 @@ import { getOffers } from "@/features/booking/queries";
 import { getBusiness } from "@/lib/business";
 import { formatPrice } from "@/lib/money";
 
-export const metadata: Metadata = { title: "Book an appointment · Slotly" };
+export const metadata: Metadata = { title: "Book an appointment" };
 
 export default function BookPage() {
   return (

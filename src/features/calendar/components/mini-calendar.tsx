@@ -35,7 +35,7 @@ export function MiniCalendar(props: { view: View; date: string; today: string; s
             aria-current={shown.includes(cell.date) ? "date" : undefined}
             className={[
               "aria-[current]:bg-foreground aria-[current]:text-background rounded py-1",
-              cell.inMonth ? "" : "opacity-40",
+              cell.inMonth ? "" : "opacity-60",
               cell.date === today ? "font-bold underline" : "",
             ].join(" ")}
           >

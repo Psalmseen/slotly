@@ -16,7 +16,9 @@ async function main() {
   const env = parseEnv(process.env);
   const db = createDb(env.DATABASE_URL);
   try {
-    await seedDemoUsers(db, createAuth(db, env), password);
+    // Nothing is emailed to the demo addresses.
+    const auth = createAuth(db, env, { mailer: { send: async () => {} } });
+    await seedDemoUsers(db, auth, password);
     await seedDemoCatalogue(db);
     console.log(`Demo accounts ready:\n${DEMO_USERS.map((u) => `  ${u.email}`).join("\n")}`);
   } finally {
