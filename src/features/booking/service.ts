@@ -248,6 +248,43 @@ export async function cancelBooking(db: Db, actor: Actor, bookingId: string, now
   });
 }
 
+export const OUTCOMES = ["confirmed", "completed", "no_show"] as const;
+export type Outcome = (typeof OUTCOMES)[number];
+
+/**
+ * Records how an appointment went. "confirmed" undoes a mistake. Only the staff member it was
+ * with, or an admin, and only once it has started.
+ */
+export async function setOutcome(
+  db: Db,
+  actor: Actor,
+  bookingId: string,
+  outcome: Outcome,
+  now = new Date(),
+) {
+  if (actor.role === "customer") throw new DomainError("That booking was not found.");
+
+  await db.transaction(async (tx) => {
+    await findAllowed(tx, actor, bookingId);
+    const [current] = await tx
+      .select()
+      .from(booking)
+      .where(eq(booking.id, bookingId))
+      .for("update");
+    if (current.status === "cancelled") throw new DomainError("That booking was cancelled.");
+    if (current.startsAt > now) throw new DomainError("That appointment has not started yet.");
+    if (current.status === outcome) return;
+
+    await tx.update(booking).set({ status: outcome }).where(eq(booking.id, bookingId));
+    await tx.insert(auditLog).values({
+      actorId: actor.id,
+      action: "booking.outcome",
+      bookingId,
+      details: { from: current.status, to: outcome },
+    });
+  });
+}
+
 // ---------- reads ----------
 
 /** Active services that at least one active staff member offers, with who offers them. */
@@ -313,17 +350,9 @@ export async function listOpenSlots(
 }
 
 /** Bookings with the names needed to show them. */
-export function listBookings(
-  db: Db,
-  filter: { customerId: string } | { staffUserId: string } | "all",
-) {
+export function listBookings(db: Db, filter: { customerId: string } | "all") {
   const customer = db.$with("customer").as(db.select({ id: user.id, name: user.name }).from(user));
-  const where =
-    filter === "all"
-      ? undefined
-      : "customerId" in filter
-        ? eq(booking.customerId, filter.customerId)
-        : eq(staff.userId, filter.staffUserId);
+  const where = filter === "all" ? undefined : eq(booking.customerId, filter.customerId);
 
   return db
     .with(customer)

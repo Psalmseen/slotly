@@ -53,11 +53,6 @@ export async function getMyBookings() {
   return split(await listBookings(getDb(), { customerId: user.id }));
 }
 
-export async function getStaffBookings() {
-  const user = await requireRole("staff");
-  return split(await listBookings(getDb(), { staffUserId: user.id }));
-}
-
 export async function getAllBookings() {
   await requireRole("admin");
   return split(await listBookings(getDb(), "all"));

@@ -7,8 +7,8 @@ import { getDb } from "@/db";
 import { requireRole } from "@/features/auth/session";
 import { getBusiness } from "@/lib/business";
 import { runForm, type FormState } from "@/lib/form";
-import { cancelSchema, createBookingSchema, rescheduleSchema } from "./schema";
-import { cancelBooking, createBooking, rescheduleBooking } from "./service";
+import { cancelSchema, createBookingSchema, outcomeSchema, rescheduleSchema } from "./schema";
+import { cancelBooking, createBooking, rescheduleBooking, setOutcome } from "./service";
 
 export async function createBookingAction(previous: FormState, formData: FormData) {
   const actor = await requireRole("customer");
@@ -55,4 +55,11 @@ export async function cancelBookingAction(previous: FormState, formData: FormDat
   if (state.success && actor.role === "customer") redirect("/account?done=cancelled");
   refresh();
   return state;
+}
+
+export async function setOutcomeAction(formData: FormData) {
+  const actor = await requireRole("staff", "admin");
+  const { bookingId, outcome } = outcomeSchema.parse(Object.fromEntries(formData));
+  await setOutcome(getDb(), actor, bookingId, outcome);
+  refresh();
 }

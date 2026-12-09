@@ -3,7 +3,7 @@
 Appointment booking for small service businesses. Next.js (App Router) for both the UI and the
 backend, with PostgreSQL and Drizzle.
 
-**Status:** Phase 3 (booking). The calendar view and email notifications are not built yet.
+**Status:** Phase 4 (calendar). Email notifications are not built yet.
 
 ## Run it locally
 
@@ -69,6 +69,14 @@ exactly one to succeed.
 - Customers see times in their own time zone; staff and admins see the business's.
 - Bookings keep the price and length they were made with. Each change is written to `audit_log`.
 
+## Staff calendar
+
+`/staff` shows a day or a week, with a month picker. Selecting an appointment opens its details,
+where staff mark it completed or no-show once it has started, or cancel it beforehand. On small
+screens the grid becomes a list. Hours and time off are at `/staff/schedule`.
+
+The view, date and open appointment live in the address, so any screen can be reloaded or shared.
+
 ## Checks
 
 ```bash
@@ -109,6 +117,6 @@ the production database.
 - [x] 1. Accounts and roles
 - [x] 2. Services, staff, availability and time off
 - [x] 3. Booking, rescheduling and cancellation, with no double booking
-- [ ] 4. Day and week calendar
+- [x] 4. Day and week calendar
 - [ ] 5. Email notifications and reminders
 - [ ] 6. Rate limits, accessibility, end-to-end tests
