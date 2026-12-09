@@ -27,7 +27,7 @@ type Props = {
   title: string;
   empty: string;
   bookings: Booking[];
-  viewer: "customer" | "staff" | "admin";
+  viewer: "customer" | "admin";
   /** Offer cancel (and, for customers, reschedule). */
   actions?: boolean;
 };
@@ -43,7 +43,6 @@ export function BookingList({ title, empty, bookings, viewer, actions }: Props) 
         {bookings.map((booking) => {
           const who = {
             customer: `with ${booking.staffName}`,
-            staff: `for ${booking.customerName}`,
             admin: `for ${booking.customerName} with ${booking.staffName}`,
           }[viewer];
           const what = `${booking.serviceName} ${who}`;
@@ -52,7 +51,7 @@ export function BookingList({ title, empty, bookings, viewer, actions }: Props) 
             <li key={booking.id} className="flex flex-col gap-1 py-3">
               <p className="font-medium">{what}</p>
               <p className="text-sm opacity-70">
-                {/* Customers see their own time zone; the business sees its own. */}
+                {/* Customers see their own time zone; admins see the business's. */}
                 {viewer === "customer" ? (
                   <LocalTime iso={booking.startsAt.toISOString()} fallback={timeZone} />
                 ) : (

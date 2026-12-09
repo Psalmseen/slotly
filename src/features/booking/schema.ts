@@ -15,3 +15,8 @@ export const createBookingSchema = z.object({
 export const rescheduleSchema = z.object({ bookingId: z.uuid(), startsAt: instant });
 
 export const cancelSchema = z.object({ bookingId: z.uuid() });
+
+export const outcomeSchema = z.object({
+  bookingId: z.uuid(),
+  outcome: z.enum(["confirmed", "completed", "no_show"]),
+});

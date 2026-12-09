@@ -10,9 +10,11 @@ import {
   createBooking,
   listOpenSlots,
   rescheduleBooking,
+  setOutcome,
   SLOT_TAKEN,
   type Actor,
 } from "@/features/booking/service";
+import { findStaffBooking, loadCalendar } from "@/features/calendar/service";
 import { addStaffByEmail, removeStaff, setStaffServices } from "@/features/staff/service";
 import { parseEnv } from "@/lib/env";
 
@@ -223,6 +225,66 @@ describe("rescheduling and cancelling", () => {
     const created = await book(customer, staffId, "10:00");
 
     await expect(cancelBooking(db, customer, created.id, at("10:05"))).rejects.toThrow(/started/);
+  });
+});
+
+describe("running the day", () => {
+  const after = at("10:45");
+  const statusOf = async (id: string) =>
+    (await db.query.booking.findFirst({ where: eq(booking.id, id) }))?.status;
+
+  it("lets the staff member record and undo an outcome once it has started", async () => {
+    const { staffId, actor } = await newStaff();
+    const created = await book(await newCustomer(), staffId, "10:00");
+
+    await expect(setOutcome(db, actor, created.id, "completed", at("09:59"))).rejects.toThrow(
+      /not started/,
+    );
+    await setOutcome(db, actor, created.id, "no_show", after);
+    expect(await statusOf(created.id)).toBe("no_show");
+    await setOutcome(db, actor, created.id, "confirmed", after);
+    expect(await statusOf(created.id)).toBe("confirmed");
+
+    const audit = await db.select().from(auditLog).where(eq(auditLog.bookingId, created.id));
+    expect(audit.filter((entry) => entry.action === "booking.outcome")).toHaveLength(2);
+  });
+
+  it("keeps outcomes away from customers and other staff", async () => {
+    const { staffId } = await newStaff();
+    const other = await newStaff();
+    const customer = await newCustomer();
+    const created = await book(customer, staffId, "10:00");
+
+    for (const actor of [customer, other.actor]) {
+      await expect(setOutcome(db, actor, created.id, "completed", after)).rejects.toThrow(
+        /not found/,
+      );
+    }
+    expect(await statusOf(created.id)).toBe("confirmed");
+  });
+
+  it("cannot revive a cancelled booking", async () => {
+    const { staffId, actor } = await newStaff();
+    const created = await book(await newCustomer(), staffId, "10:00");
+    await cancelBooking(db, actor, created.id, now);
+
+    await expect(setOutcome(db, actor, created.id, "confirmed", after)).rejects.toThrow(
+      /cancelled/,
+    );
+  });
+
+  it("shows a staff member only their own live bookings", async () => {
+    const mine = await newStaff();
+    const theirs = await newStaff();
+    const kept = await book(await newCustomer(), mine.staffId, "10:00");
+    const dropped = await book(await newCustomer(), mine.staffId, "12:00");
+    const foreign = await book(await newCustomer(), theirs.staffId, "10:00");
+    await cancelBooking(db, mine.actor, dropped.id, now);
+
+    const calendar = await loadCalendar(db, mine.staffId, at("00:00"), at("23:59"));
+
+    expect(calendar.bookings.map((row) => row.id)).toEqual([kept.id]);
+    expect(await findStaffBooking(db, mine.actor.id, foreign.id)).toBeUndefined();
   });
 });
 
