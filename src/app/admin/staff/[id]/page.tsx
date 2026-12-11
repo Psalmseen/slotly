@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { cardClass, sectionTitleClass } from "@/components/ui";
 import { RoleArea } from "@/features/auth/components/role-area";
 import { ScheduleEditor } from "@/features/availability/components/schedule-editor";
 import { getServices } from "@/features/services/queries";
@@ -29,14 +30,14 @@ async function Member({ params }: Pick<PageProps<"/admin/staff/[id]">, "params">
     <>
       <div>
         <h2 className="text-xl font-semibold">{member.name}</h2>
-        <p className="text-sm opacity-70">{member.email}</p>
+        <p className="text-muted text-sm">{member.email}</p>
         <p className="mt-2 font-medium">
           {blockers.length === 0 ? "Bookable" : `Not bookable: ${blockers.join(", ")}`}
         </p>
       </div>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Services</h2>
+      <section className={`${cardClass} flex flex-col gap-4 p-5`}>
+        <h2 className={sectionTitleClass}>Services</h2>
         {services.length === 0 ? (
           <p>Add a service first.</p>
         ) : (

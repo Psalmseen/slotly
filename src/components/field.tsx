@@ -9,7 +9,7 @@ export function Field({ label, name, error, ...props }: FieldProps) {
   const id = useId();
   const errorId = `${id}-error`;
   return (
-    <div className="flex flex-col gap-1">
+    <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-medium">
         {label}
       </label>

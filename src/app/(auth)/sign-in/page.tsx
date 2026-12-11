@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { linkClass, titleClass } from "@/components/ui";
 import { GoogleOption } from "@/features/auth/components/google-option";
 import { SignInForm } from "@/features/auth/components/sign-in-form";
 import { DemoLogins } from "@/features/demo/demo-logins";
@@ -11,28 +12,30 @@ export const metadata: Metadata = { title: "Sign in" };
 export default function SignInPage({ searchParams }: PageProps<"/sign-in">) {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Sign in</h1>
+      <div>
+        <h1 className={titleClass}>Sign in</h1>
+        <p className="text-muted mt-1 text-sm">
+          New here?{" "}
+          <Link href="/sign-up" className={linkClass}>
+            Create an account
+          </Link>
+        </p>
+      </div>
       <Suspense>
         <OAuthError searchParams={searchParams} />
-      </Suspense>
-      <Suspense>
-        <DemoLogins />
       </Suspense>
       <SignInForm />
       <Suspense>
         <GoogleOption />
       </Suspense>
-      <p className="text-sm">
-        <Link href="/forgot-password" className="underline">
+      <p className="text-center text-sm">
+        <Link href="/forgot-password" className={linkClass}>
           Forgot your password?
         </Link>
       </p>
-      <p className="text-sm">
-        New here?{" "}
-        <Link href="/sign-up" className="underline">
-          Create an account
-        </Link>
-      </p>
+      <Suspense>
+        <DemoLogins compact />
+      </Suspense>
     </>
   );
 }

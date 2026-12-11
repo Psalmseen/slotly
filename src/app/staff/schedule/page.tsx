@@ -19,7 +19,7 @@ async function MySchedule() {
 
   return (
     <>
-      <p className="text-sm opacity-70">
+      <p className="text-muted text-sm">
         Your services: {profile.services.map((service) => service.name).join(", ") || "none yet"}
       </p>
       <ScheduleEditor staffId={profile.id} rules={profile.rules} timeOff={profile.timeOff} />

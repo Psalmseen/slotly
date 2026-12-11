@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import { noticeClass } from "@/components/ui";
 import { authClient } from "../client";
 
 export function VerifyEmailNotice({ email }: { email: string }) {
@@ -17,9 +18,9 @@ export function VerifyEmailNotice({ email }: { email: string }) {
   }
 
   return (
-    <p className="rounded-md border border-amber-600 px-3 py-2 text-sm">
+    <p className={noticeClass}>
       Please confirm your email address using the link we sent.{" "}
-      <button type="button" onClick={resend} className="underline">
+      <button type="button" onClick={resend} className="font-semibold underline">
         Send it again
       </button>
       <span role="status"> {status}</span>

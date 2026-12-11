@@ -2,9 +2,9 @@ import Link from "next/link";
 
 import { calendarHref, formatDate } from "../href";
 import { shiftDate, type View } from "../layout";
+import { chipClass, sectionTitleClass } from "@/components/ui";
 
-const button =
-  "rounded-md border border-foreground/20 px-3 py-1 text-sm aria-[current]:bg-foreground aria-[current]:text-background";
+const button = `${chipClass} py-1.5`;
 
 export function Toolbar(props: { view: View; date: string; dates: string[]; today: string }) {
   const { view, date, dates, today } = props;
@@ -20,7 +20,7 @@ export function Toolbar(props: { view: View; date: string; dates: string[]; toda
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className={sectionTitleClass}>{title}</h2>
       <div className="flex flex-wrap gap-2">
         <Link href={calendarHref(view, shiftDate(date, { days: -step }))} className={button}>
           Previous<span className="sr-only"> {view}</span>

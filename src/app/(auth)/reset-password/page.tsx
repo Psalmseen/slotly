@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { ResetPasswordForm } from "@/features/auth/components/reset-password-form";
+import { linkClass, titleClass } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Choose a new password",
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 export default function ResetPasswordPage({ searchParams }: PageProps<"/reset-password">) {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Choose a new password</h1>
+      <h1 className={titleClass}>Choose a new password</h1>
       <Suspense>
         <Reset searchParams={searchParams} />
       </Suspense>
@@ -27,7 +28,7 @@ async function Reset({ searchParams }: Pick<PageProps<"/reset-password">, "searc
     return (
       <p>
         That link has expired or was already used.{" "}
-        <Link href="/forgot-password" className="underline">
+        <Link href="/forgot-password" className={linkClass}>
           Ask for a new one
         </Link>
       </p>

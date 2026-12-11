@@ -3,6 +3,7 @@
 import Link from "next/link";
 
 import { useViewerTimeZone } from "./local-time";
+import { cardClass, chipClass } from "@/components/ui";
 
 type Props = {
   slots: string[];
@@ -31,18 +32,18 @@ export function SlotPicker({ slots, fallbackZone, href, selected }: Props) {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-sm opacity-70">Times are shown in {timeZone}.</p>
-      {slots.length === 0 && <p>No free times this week.</p>}
+      <p className="text-muted text-sm">Times are shown in {timeZone}.</p>
+      {slots.length === 0 && <p className={`${cardClass} p-5`}>No free times this week.</p>}
       {[...days].map(([label, times]) => (
-        <section key={label} className="flex flex-col gap-2">
-          <h3 className="font-medium">{label}</h3>
-          <ul className="flex flex-wrap gap-2">
+        <section key={label} className={`${cardClass} flex flex-col gap-3 p-4 sm:p-5`}>
+          <h3 className="font-semibold">{label}</h3>
+          <ul className="grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-5">
             {times.map((slot) => (
               <li key={slot}>
                 <Link
                   href={`${href}&start=${encodeURIComponent(slot)}`}
                   aria-current={slot === selected ? "true" : undefined}
-                  className="border-foreground/20 aria-[current]:bg-foreground aria-[current]:text-background block rounded-md border px-3 py-1"
+                  className={`${chipClass} block text-center tabular-nums`}
                 >
                   {clock.format(new Date(slot))}
                   <span className="sr-only"> on {label}</span>

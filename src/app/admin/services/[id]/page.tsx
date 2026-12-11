@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { cardClass } from "@/components/ui";
 import { RoleArea } from "@/features/auth/components/role-area";
 import { updateServiceAction } from "@/features/services/actions";
 import { ServiceForm } from "@/features/services/components/service-form";
@@ -24,20 +25,22 @@ async function EditService({ params }: Pick<PageProps<"/admin/services/[id]">, "
   if (!service) notFound();
 
   return (
-    <ServiceForm
-      key={service.id}
-      action={updateServiceAction}
-      currency={getBusiness().currency}
-      submitLabel="Save service"
-      service={{
-        id: service.id,
-        name: service.name,
-        description: service.description,
-        durationMinutes: service.durationMinutes,
-        bufferMinutes: service.bufferMinutes,
-        price: centsToPrice(service.priceCents),
-        active: service.active,
-      }}
-    />
+    <div className={`${cardClass} p-5`}>
+      <ServiceForm
+        key={service.id}
+        action={updateServiceAction}
+        currency={getBusiness().currency}
+        submitLabel="Save service"
+        service={{
+          id: service.id,
+          name: service.name,
+          description: service.description,
+          durationMinutes: service.durationMinutes,
+          bufferMinutes: service.bufferMinutes,
+          price: centsToPrice(service.priceCents),
+          active: service.active,
+        }}
+      />
+    </div>
   );
 }
