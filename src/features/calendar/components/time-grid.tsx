@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { cardClass } from "@/components/ui";
 import { minutesToTime } from "@/lib/time";
 import { calendarHref, formatDate } from "../href";
 import { spanOnDate, visibleHours, weekdayOf, type Span, type View } from "../layout";
@@ -44,11 +45,11 @@ export function TimeGrid({ view, date, dates, today, timeZone, ...data }: Props)
   };
 
   return (
-    <div className="overflow-x-auto">
+    <div className={`${cardClass} overflow-x-auto p-3`}>
       <div className={`flex ${view === "week" ? "min-w-[44rem]" : ""}`}>
         <div aria-hidden className="w-12 shrink-0 pt-8">
           {Array.from({ length: hours.to - hours.from }, (_, i) => (
-            <div key={i} className="text-xs opacity-60" style={{ height: `${HOUR_REM}rem` }}>
+            <div key={i} className="text-muted text-xs" style={{ height: `${HOUR_REM}rem` }}>
               {minutesToTime(first + i * 60)}
             </div>
           ))}
@@ -56,28 +57,32 @@ export function TimeGrid({ view, date, dates, today, timeZone, ...data }: Props)
         {days.map((day) => {
           const label = formatDate(day.day, { weekday: "short", day: "numeric" });
           return (
-            <section key={day.day} className="border-foreground/10 min-w-0 flex-1 border-l">
+            <section key={day.day} className="border-line min-w-0 flex-1 border-l">
               <h3 className="h-8 text-center text-sm">
                 <Link
                   href={calendarHref("day", day.day)}
-                  className={day.day === today ? "font-bold underline" : ""}
+                  className={
+                    day.day === today
+                      ? "bg-accent text-accent-foreground rounded-full px-3 py-0.5 font-bold"
+                      : "font-medium"
+                  }
                 >
                   {label}
                 </Link>
               </h3>
               {/* Shaded means outside working hours. */}
-              <div className="bg-foreground/10 relative" style={{ height: rem(last - first) }}>
+              <div className="bg-foreground/5 relative" style={{ height: rem(last - first) }}>
                 {day.open.map((rule) => (
                   <div
                     key={rule.startMinute}
-                    className="bg-background absolute inset-x-0"
+                    className="bg-surface absolute inset-x-0"
                     style={place(rule)}
                   />
                 ))}
                 {Array.from({ length: hours.to - hours.from }, (_, i) => (
                   <div
                     key={i}
-                    className="border-foreground/10 absolute inset-x-0 border-t"
+                    className="border-line absolute inset-x-0 border-t"
                     style={{ top: rem(i * 60) }}
                   />
                 ))}
@@ -101,14 +106,14 @@ export function TimeGrid({ view, date, dates, today, timeZone, ...data }: Props)
                         href={calendarHref(view, date, booking.id)}
                         scroll={false}
                         className={[
-                          "block h-full overflow-hidden rounded border-l-4 px-1 text-xs leading-5",
+                          "block h-full overflow-hidden rounded-md border-l-4 px-1.5 text-xs leading-5 shadow-sm",
                           // A short block has room for one line only.
                           booking.endMinute - booking.startMinute < 45 ? "truncate" : "",
                           booking.status === "completed"
                             ? "border-green-600 bg-green-600/20"
                             : booking.status === "no_show"
                               ? "border-red-600 bg-red-600/20"
-                              : "border-blue-600 bg-blue-600/20",
+                              : "border-accent bg-accent-soft",
                         ].join(" ")}
                       >
                         <span className="font-medium">{minutesToTime(booking.startMinute)}</span>{" "}

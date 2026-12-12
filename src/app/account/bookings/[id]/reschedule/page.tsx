@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
+import { cardClass } from "@/components/ui";
 import { RoleArea } from "@/features/auth/components/role-area";
 import { ConfirmRescheduleForm } from "@/features/booking/components/confirm-forms";
 import { LocalTime } from "@/features/booking/components/local-time";
@@ -51,7 +52,7 @@ async function Reschedule({ params, searchParams }: Props) {
         Now: <LocalTime iso={booking.startsAt.toISOString()} fallback={timeZone} />
       </p>
       {start && (
-        <section className="border-foreground/20 rounded-md border p-4">
+        <section className={`${cardClass} border-accent p-5 shadow-md`}>
           <ConfirmRescheduleForm
             key={start}
             bookingId={booking.id}

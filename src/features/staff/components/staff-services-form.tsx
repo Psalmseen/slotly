@@ -25,7 +25,7 @@ export function StaffServicesForm({ staffId, services, selected }: Props) {
                 defaultChecked={selected.includes(service.id)}
               />
               {service.name}
-              {!service.active && <span className="text-sm opacity-60">(switched off)</span>}
+              {!service.active && <span className="text-muted text-sm">(switched off)</span>}
             </label>
           ))}
         </fieldset>

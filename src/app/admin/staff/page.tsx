@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { cardClass, secondaryButtonClass, sectionTitleClass } from "@/components/ui";
 import { RoleArea } from "@/features/auth/components/role-area";
 import { bookingBlockers } from "@/features/staff/bookable";
 import { AddStaffForm } from "@/features/staff/components/add-staff-form";
@@ -22,27 +23,27 @@ async function StaffList() {
   return (
     <>
       {members.length === 0 && <p>No staff yet.</p>}
-      <ul className="divide-foreground/10 flex flex-col divide-y">
+      <ul className={`${cardClass} divide-line flex flex-col divide-y px-5 empty:hidden`}>
         {members.map((member) => {
           const blockers = bookingBlockers(member);
           return (
-            <li key={member.id} className="flex items-center justify-between gap-4 py-2">
+            <li key={member.id} className="flex items-center justify-between gap-4 py-4">
               <div>
-                <p className="font-medium">{member.name}</p>
-                <p className="text-sm opacity-70">
+                <p className="font-semibold">{member.name}</p>
+                <p className="text-muted text-sm">
                   {blockers.length === 0 ? "Bookable" : blockers.join(" · ")}
                 </p>
               </div>
-              <Link href={`/admin/staff/${member.id}`} className="underline">
+              <Link href={`/admin/staff/${member.id}`} className={secondaryButtonClass}>
                 Manage<span className="sr-only"> {member.name}</span>
               </Link>
             </li>
           );
         })}
       </ul>
-      <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold">Add a staff member</h2>
-        <p className="text-sm opacity-70">
+      <section className={`${cardClass} flex flex-col gap-4 p-5`}>
+        <h2 className={sectionTitleClass}>Add a staff member</h2>
+        <p className="text-muted text-sm">
           They need an account with a confirmed email address first.
         </p>
         <AddStaffForm />

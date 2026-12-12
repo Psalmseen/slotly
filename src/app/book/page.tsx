@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
+import { Icon, IconTile } from "@/components/icon";
+import { liftClass, primaryClass, titleClass } from "@/components/ui";
 import { getOffers } from "@/features/booking/queries";
 import { getBusiness } from "@/lib/business";
 import { formatPrice } from "@/lib/money";
@@ -11,8 +13,11 @@ export const metadata: Metadata = { title: "Book an appointment" };
 export default function BookPage() {
   return (
     <>
-      <h1 className="text-2xl font-semibold">Book an appointment</h1>
-      <Suspense fallback={<p className="opacity-70">Loading services…</p>}>
+      <div>
+        <h1 className={titleClass}>Book an appointment</h1>
+        <p className="text-muted mt-1">Choose a service to see free times.</p>
+      </div>
+      <Suspense fallback={<p className="text-muted">Loading services…</p>}>
         <Services />
       </Suspense>
     </>
@@ -25,19 +30,33 @@ async function Services() {
   const { currency } = getBusiness();
 
   return (
-    <ul className="divide-foreground/10 flex flex-col divide-y">
-      {offers.map(({ service }) => (
-        <li key={service.id} className="flex items-center justify-between gap-4 py-3">
-          <div>
-            <h2 className="font-medium">{service.name}</h2>
-            {service.description && <p className="text-sm">{service.description}</p>}
-            <p className="text-sm opacity-70">
-              {service.durationMinutes} min · {formatPrice(service.priceCents, currency)}
+    <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      {offers.map(({ service, staff }) => (
+        <li key={service.id} className={`${liftClass} flex flex-col gap-5 p-6`}>
+          <IconTile name="tag" />
+          <div className="flex-1">
+            <h2 className="text-xl font-semibold">{service.name}</h2>
+            {service.description && (
+              <p className="text-muted mt-1 text-sm">{service.description}</p>
+            )}
+            <p className="text-muted mt-3 flex items-center gap-2 text-sm">
+              <Icon name="clock" className="size-4" />
+              {service.durationMinutes} min
+            </p>
+            <p className="text-muted mt-1 flex items-center gap-2 text-sm">
+              <Icon name="user" className="size-4" />
+              {staff.map((person) => person.name).join(", ")}
             </p>
           </div>
-          <Link href={`/book/${service.id}`} className="underline">
-            Choose<span className="sr-only"> {service.name}</span>
-          </Link>
+          <div className="border-line flex items-center justify-between gap-3 border-t pt-4">
+            <p className="text-2xl font-bold tracking-tight">
+              {formatPrice(service.priceCents, currency)}
+            </p>
+            <Link href={`/book/${service.id}`} className={primaryClass}>
+              Choose<span className="sr-only"> {service.name}</span>
+              <Icon name="arrow" className="size-4" />
+            </Link>
+          </div>
         </li>
       ))}
     </ul>

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { primaryClass } from "@/components/ui";
 import { RoleArea } from "@/features/auth/components/role-area";
 import { BookingList } from "@/features/booking/components/booking-list";
 import { getMyBookings } from "@/features/booking/queries";
@@ -28,11 +29,14 @@ async function MyBookings({ searchParams }: Pick<PageProps<"/account">, "searchP
   return (
     <>
       {typeof done === "string" && DONE[done] && (
-        <p role="status" className="text-green-700 dark:text-green-400">
+        <p
+          role="status"
+          className="rounded-xl border border-green-600/40 bg-green-600/10 px-4 py-3 text-sm font-medium"
+        >
           {DONE[done]}
         </p>
       )}
-      <Link href="/book" className="underline">
+      <Link href="/book" className={`${primaryClass} self-start`}>
         Book an appointment
       </Link>
       <BookingList

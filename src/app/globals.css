@@ -2,24 +2,72 @@
 
 :root {
   color-scheme: light dark;
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --background: #f7f7fb;
+  --surface: #ffffff;
+  --foreground: #14141f;
+  --muted: #57576b;
+  --line: #e4e4ee;
+  --accent: #4f46e5;
+  --accent-hover: #4338ca;
+  --accent-foreground: #ffffff;
+  --accent-soft: #eef0ff;
+  --accent-text: #4338ca;
+  --glow: rgb(99 102 241 / 0.14);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #0b0b12;
+    --surface: #14141f;
+    --foreground: #ededf5;
+    --muted: #a3a3b8;
+    --line: #272738;
+    --accent: #8b93fa;
+    --accent-hover: #a5abfc;
+    --accent-foreground: #0b0b12;
+    --accent-soft: #1f1f3d;
+    --accent-text: #b4baff;
+    --glow: rgb(129 140 248 / 0.16);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --font-sans: var(--font-geist-sans);
+}
+
+@layer base {
+  body {
+    /* A soft wash of colour behind the top of every page. */
+    background:
+      radial-gradient(60rem 24rem at 50% -8rem, var(--glow), transparent 70%) no-repeat,
+      var(--background);
+    color: var(--foreground);
+    accent-color: var(--accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      transition: none !important;
+    }
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
 }

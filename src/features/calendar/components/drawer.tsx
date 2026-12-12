@@ -24,9 +24,13 @@ export function Drawer({ closeHref, children }: { closeHref: string; children: R
         event.preventDefault();
         close();
       }}
-      className="border-foreground/20 bg-background text-foreground fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-sm overflow-y-auto border-l p-6 backdrop:bg-black/50"
+      className="border-line bg-surface text-foreground fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-sm overflow-y-auto border-l p-6 shadow-2xl backdrop:bg-black/50 backdrop:backdrop-blur-sm"
     >
-      <button type="button" onClick={close} className="float-right text-sm underline">
+      <button
+        type="button"
+        onClick={close}
+        className="text-muted hover:text-foreground float-right text-sm font-medium"
+      >
         Close
       </button>
       {children}

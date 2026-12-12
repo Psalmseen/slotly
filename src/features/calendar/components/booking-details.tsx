@@ -31,19 +31,19 @@ export function BookingDetails({ booking, now }: { booking: CalendarBooking; now
         {booking.customerName}
       </h2>
       <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
-        <dt className="opacity-60">Service</dt>
+        <dt className="text-muted">Service</dt>
         <dd>{booking.serviceName}</dd>
-        <dt className="opacity-60">When</dt>
+        <dt className="text-muted">When</dt>
         <dd>{formatDateTime(booking.startsAt, timeZone)}</dd>
-        <dt className="opacity-60">Price</dt>
+        <dt className="text-muted">Price</dt>
         <dd>{formatPrice(booking.priceCents, currency)}</dd>
-        <dt className="opacity-60">Email</dt>
+        <dt className="text-muted">Email</dt>
         <dd>
           <a href={`mailto:${booking.customerEmail}`} className="break-all underline">
             {booking.customerEmail}
           </a>
         </dd>
-        <dt className="opacity-60">Status</dt>
+        <dt className="text-muted">Status</dt>
         <dd role="status">{STATUS[booking.status]}</dd>
       </dl>
 

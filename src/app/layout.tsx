@@ -19,7 +19,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {/* First stop for keyboard users: jumps past the header and navigation. */}
         <a
           href="#main"
-          className="bg-background sr-only rounded-md border px-3 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
+          className="bg-surface border-line sr-only rounded-lg border px-3 py-2 focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-30"
         >
           Skip to content
         </a>
